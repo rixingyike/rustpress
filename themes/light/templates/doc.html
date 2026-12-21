@@ -7,22 +7,21 @@
 {% block content %}
 <div class="flex flex-col md:flex-row min-h-screen -mx-4 sm:-mx-6 lg:-mx-8">
     <!-- 侧边栏导航 -->
-    <aside class="w md:w-64 bg-white border-r overflow-y-auto sticky top-16 h-[calc(100vh-4rem)] z-30"
-        x-data="{ sidebarOpen: true }" :class="{ 'w-10': !sidebarOpen, 'w-64': sidebarOpen }">
+    <aside id="doc-sidebar" class="w-64 bg-white border-r overflow-y-auto sticky top-16 h-[calc(100vh-4rem)] z-30 transition-all">
         <div class="p-4 flex flex-col h">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-bold text-moss-ink truncate" x-show="sidebarOpen">{{ book_name }}</h2>
-                <button @click="sidebarOpen = !sidebarOpen" class="p-1 hover:bg-air-bg">
+                <h2 id="doc-sidebar-title" class="font-bold text-moss-ink truncate">{{ book_name }}</h2>
+                <button type="button" id="doc-sidebar-toggle" class="p-1 hover:bg-air-bg" title="折叠/展开侧边栏">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path x-show="sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path id="doc-icon-collapse" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
-                        <path x-show="!sidebarOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        <path id="doc-icon-expand" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                     </svg>
                 </button>
             </div>
 
-            <nav class="flex-1 space-y-1 py-2 text-sm" x-show="sidebarOpen">
+            <nav id="doc-sidebar-nav" class="flex-1 space-y-1 py-2 text-sm">
                 {% if book_pages %}
                 <div class="relative pl-1 border-l ml-3">
                     {% for p in book_pages %}
@@ -112,4 +111,16 @@
         max-width: none !important;
     }
 </style>
+<script>
+$(function() {
+    var open = true;
+    $('#doc-sidebar-toggle').on('click', function() {
+        open = !open;
+        $('#doc-sidebar').toggleClass('w-64', open).toggleClass('w-10', !open);
+        $('#doc-sidebar-title, #doc-sidebar-nav').toggleClass('hidden', !open);
+        $('#doc-icon-collapse').toggleClass('hidden', !open);
+        $('#doc-icon-expand').toggleClass('hidden', open);
+    });
+});
+</script>
 {% endblock %}

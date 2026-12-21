@@ -1,0 +1,64 @@
+{% set_global accum_path = "" %}
+{% set_global show_sep = false %}
+{% set top_cat = bc_item.categories[0] | default(value="") %}
+{% set item_url = bc_item.url | default(value="") %}
+{% set item_slug = bc_item.slug | default(value="") %}
+{% set tw_dir = site.taxonomies.dirs.tweets | default(value="twitters") %}
+{% set col_dir = site.taxonomies.dirs.columns | default(value="columns") %}
+{% set proj_dir = site.taxonomies.dirs.projects | default(value="projects") %}
+{% set work_dir = site.taxonomies.dirs.works | default(value="works") %}
+{% set friend_dir = site.taxonomies.dirs.friends | default(value="friends") %}
+{% for cat in bc_item.categories %}
+    {% set_global accum_path = accum_path ~ "/" ~ cat %}
+    {% set cat_url = accum_path ~ "/" %}
+    {% set index_url = cat_url ~ "index.html" %}
+    {% if item_url != cat_url and item_url != index_url %}
+        {% if not loop.last or item_slug != "index" %}
+            {% if show_sep %}
+            <span class="text-gray-300">/</span>
+            {% endif %}
+            {% set_global show_sep = true %}
+            {% if top_cat == "tweets" or top_cat == "tweet" or top_cat == "short" %}
+                {% if loop.index == 1 %}
+                    <a href="/{{ tw_dir }}/" class="hover:text-cyber-mint transition-colors">闲言</a>
+                {% elif loop.index == 2 and cat is matching("^[0-9]{4}$") %}
+                    <a href="/{{ tw_dir }}/{{ cat }}/" class="hover:text-cyber-mint transition-colors">{{ cat }}</a>
+                {% elif loop.index == 3 and bc_item.categories | length >= 2 and bc_item.categories[1] is matching("^[0-9]{4}$") and cat is matching("^[0-9]{2}$") %}
+                    <a href="/{{ tw_dir }}/{{ bc_item.categories[1] }}/{{ cat }}/" class="hover:text-cyber-mint transition-colors">{{ cat }}</a>
+                {% else %}
+                    <span class="text-gray-400">{{ cat }}</span>
+                {% endif %}
+            {% elif top_cat == "columns" or top_cat == "column" or top_cat == "s" %}
+                {% if loop.index == 1 %}
+                    <a href="/{{ col_dir }}/" class="hover:text-cyber-mint transition-colors">专栏</a>
+                {% elif loop.index == 2 %}
+                    <a href="/{{ col_dir }}/{{ cat }}/" class="hover:text-cyber-mint transition-colors">{% if bc_item.column_title %}{{ bc_item.column_title }}{% else %}专栏内容{% endif %}</a>
+                {% else %}
+                    <span class="text-gray-400">{{ cat }}</span>
+                {% endif %}
+            {% elif top_cat == "projects" or top_cat == "project" %}
+                {% if loop.index == 1 %}
+                    <a href="/{{ proj_dir }}/" class="hover:text-cyber-mint transition-colors">项目</a>
+                {% elif loop.index == 2 %}
+                    <a href="/{{ proj_dir }}/{{ cat }}/" class="hover:text-cyber-mint transition-colors">{{ cat }}</a>
+                {% else %}
+                    <span class="text-gray-400">{{ cat }}</span>
+                {% endif %}
+            {% elif top_cat == "works" or top_cat == "work" %}
+                {% if loop.index == 1 %}
+                    <a href="/{{ work_dir }}/" class="hover:text-cyber-mint transition-colors">著作</a>
+                {% else %}
+                    <span class="text-gray-400">{{ cat }}</span>
+                {% endif %}
+            {% elif top_cat == "friends" or top_cat == "friend" %}
+                {% if loop.index == 1 %}
+                    <a href="/{{ friend_dir }}/" class="hover:text-cyber-mint transition-colors">友情链接</a>
+                {% else %}
+                    <span class="text-gray-400">{{ cat }}</span>
+                {% endif %}
+            {% else %}
+                <a href="{% if site.taxonomies.categories and site.taxonomies.categories != '/' %}{{ site.taxonomies.categories }}{% endif %}{{ cat_url }}" class="hover:text-cyber-mint transition-colors">{{ cat }}</a>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% endfor %}

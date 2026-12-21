@@ -55,13 +55,8 @@
                 <!-- 分类面包屑 -->
                 {% if page.categories and page.categories | length > 0 %}
                 <nav class="mb-2 text-xs text-gray-400 flex items-center space-x-1.5 select-none">
-                    {% for category in page.categories %}
-                    {% if not loop.first %}
-                    <span class="text-gray-300">/</span>
-                    {% endif %}
-                    <a href="{% if site.taxonomies.categories and site.taxonomies.categories != '/' %}{{ site.taxonomies.categories }}{% endif %}/{{ page.categories | slice(end=loop.index) | join(sep='/') }}/"
-                        class="hover:text-primary-600">{{ category }}</a>
-                    {% endfor %}
+                    {% set bc_item = page %}
+                    {% include "components/post-breadcrumb.html" %}
                 </nav>
                 {% endif %}
 

@@ -51,40 +51,8 @@
                 <!-- 分类面包屑 -->
                 {% if page.categories and page.categories | length > 0 %}
                 <nav class="mb-4 text-xs text-gray-400 flex items-center space-x-1.5 select-none">
-                {% set_global accum_path = "" %}
-                {% set_global show_sep = false %}
-                {% for category in page.categories %}
-                    {% set_global accum_path = accum_path ~ "/" ~ category %}
-                    {% set cat_url = accum_path ~ "/" %}
-                    {% set index_url = cat_url ~ "index.html" %}
-                    {% if page.url != cat_url and page.url != index_url %}
-                        {% if show_sep %}
-                        <span class="text-gray-300">/</span>
-                        {% endif %}
-                        {% set_global show_sep = true %}
-                        {% if category == "columns" or category == "column" or category == "s" %}
-                            <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/" class="hover:text-cyber-mint">专栏</a>
-                        {% elif category == "tweets" or category == "tweet" %}
-                            <a href="/{{ site.taxonomies.dirs.tweets | default(value='t') }}/" class="hover:text-cyber-mint">闲言</a>
-                        {% elif category == "friends" or category == "friend" %}
-                            <a href="/{{ site.taxonomies.dirs.friends | default(value='f') }}/" class="hover:text-cyber-mint">友情链接</a>
-                        {% elif category == "projects" or category == "project" %}
-                            <a href="/{{ site.taxonomies.dirs.projects | default(value='p') }}/" class="hover:text-cyber-mint">项目</a>
-                        {% elif category == "works" or category == "work" %}
-                            <a href="/{{ site.taxonomies.dirs.works | default(value='w') }}/" class="hover:text-cyber-mint">著作</a>
-                        {% else %}
-                            {% if loop.index == 2 and (page.categories[0] == "columns" or page.categories[0] == "column" or page.categories[0] == "s") %}
-                                {% if page.column_title %}
-                                    <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/{{ category }}/" class="hover:text-cyber-mint">{{ page.column_title }}</a>
-                                {% else %}
-                                    <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/{{ category }}/" class="hover:text-cyber-mint">专栏内容</a>
-                                {% endif %}
-                            {% else %}
-                                <a href="{% if site.taxonomies.categories and site.taxonomies.categories != '/' %}{{ site.taxonomies.categories }}{% endif %}{{ cat_url }}" class="hover:text-cyber-mint">{{ category }}</a>
-                            {% endif %}
-                        {% endif %}
-                    {% endif %}
-                {% endfor %}
+                {% set bc_item = page %}
+                {% include "components/post-breadcrumb.html" %}
                 </nav>
                 {% endif %}
 
@@ -107,7 +75,7 @@
                 {% if page.images %}
                 <div class="grid {% if page.images | length == 1 %}grid-cols-1{% else %}grid-cols-2{% endif %} gap-2 mb-6">
                     {% for img in page.images %}
-                    <img src="{{ img | safe }}" class="max-h-96 w object-cover" alt="Tweet Image">
+                    <img src="{{ img | safe }}" class="max-h-96 w object-cover" alt="Tweet Image" loading="lazy">
                     {% endfor %}
                 </div>
                 {% endif %}
@@ -115,7 +83,7 @@
                 {% if page.tags %}
                 <div class="flex flex-wrap gap-x-4 gap-y-2 mt-6">
                     {% for tag in page.tags %}
-                    <a href="/tags/{{ tag }}/" class="text-sm text-mist-green hover:text-cyber-mint transition-colors">
+                    <a href="/{{ site.taxonomies.dirs.tags | default(value='tags') }}/{{ tag }}/" class="text-sm text-mist-green hover:text-cyber-mint transition-colors">
                         #{{ tag }}
                     </a>
                     {% endfor %}
@@ -155,7 +123,7 @@
 
             </article>
             {% else %}
-            <article x-data="{ copiedLink: false, copiedCode: {} }">
+            <article>
                 <style>
                     .article-content > h1:first-of-type {
                         display: none !important;
@@ -199,40 +167,8 @@
                 <!-- 分类面包屑 -->
                 {% if page.categories and page.categories | length > 0 %}
                 <nav class="mb-2 text-xs text-gray-400 flex items-center space-x-1.5 select-none">
-                {% set_global accum_path = "" %}
-                {% set_global show_sep = false %}
-                {% for category in page.categories %}
-                    {% set_global accum_path = accum_path ~ "/" ~ category %}
-                    {% set cat_url = accum_path ~ "/" %}
-                    {% set index_url = cat_url ~ "index.html" %}
-                    {% if page.url != cat_url and page.url != index_url %}
-                        {% if show_sep %}
-                        <span class="text-gray-300">/</span>
-                        {% endif %}
-                        {% set_global show_sep = true %}
-                        {% if category == "columns" or category == "column" or category == "s" %}
-                            <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/" class="hover:text-cyber-mint">专栏</a>
-                        {% elif category == "tweets" or category == "tweet" %}
-                            <a href="/{{ site.taxonomies.dirs.tweets | default(value='t') }}/" class="hover:text-cyber-mint">闲言</a>
-                        {% elif category == "friends" or category == "friend" %}
-                            <a href="/{{ site.taxonomies.dirs.friends | default(value='f') }}/" class="hover:text-cyber-mint">友情链接</a>
-                        {% elif category == "projects" or category == "project" %}
-                            <a href="/{{ site.taxonomies.dirs.projects | default(value='p') }}/" class="hover:text-cyber-mint">项目</a>
-                        {% elif category == "works" or category == "work" %}
-                            <a href="/{{ site.taxonomies.dirs.works | default(value='w') }}/" class="hover:text-cyber-mint">著作</a>
-                        {% else %}
-                            {% if loop.index == 2 and (page.categories[0] == "columns" or page.categories[0] == "column" or page.categories[0] == "s") %}
-                                {% if page.column_title %}
-                                    <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/{{ category }}/" class="hover:text-cyber-mint">{{ page.column_title }}</a>
-                                {% else %}
-                                    <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/{{ category }}/" class="hover:text-cyber-mint">专栏内容</a>
-                                {% endif %}
-                            {% else %}
-                                <a href="{% if site.taxonomies.categories and site.taxonomies.categories != '/' %}{{ site.taxonomies.categories }}{% endif %}{{ cat_url }}" class="hover:text-cyber-mint">{{ category }}</a>
-                            {% endif %}
-                        {% endif %}
-                    {% endif %}
-                {% endfor %}
+                {% set bc_item = page %}
+                {% include "components/post-breadcrumb.html" %}
                 </nav>
                 {% endif %}
 
@@ -264,57 +200,7 @@
                 </header>
 
                 <!-- 文章内容 -->
-                <div class="article-content prose prose-lg max-w-none" x-init="$nextTick(() => {
-             // 为代码块添加复制按钮（绝对定位右上角，默认透明，hover 才出现）
-             document.querySelectorAll('pre code').forEach((codeBlock, index) => {
-                 const pre = codeBlock.parentElement;
-                 if (!pre || pre.querySelector('.copy-code-btn')) return;
-                 const button = document.createElement('button');
-                 button.type = 'button';
-                 button.className = 'copy-code-btn';
-                 button.textContent = 'copy';
-                 button.setAttribute('aria-label', '复制代码');
-
-                 button.addEventListener('click', function() {
-                     const code = pre.querySelector('code');
-                     const text = code ? code.textContent : pre.textContent;
-                     const fallback = function() {
-                         try {
-                             const ta = document.createElement('textarea');
-                             ta.value = text;
-                             ta.style.position = 'fixed';
-                             ta.style.opacity = '0';
-                             ta.style.top = '0';
-                             ta.style.left = '0';
-                             document.body.appendChild(ta);
-                             ta.focus();
-                             ta.select();
-                             const ok = document.execCommand('copy');
-                             ta.remove();
-                             return ok;
-                         } catch (e) { return false; }
-                     };
-                     const done = function(success) {
-                         button.textContent = success ? '代码已复制' : '复制失败';
-                         button.classList.add('copied');
-                         setTimeout(function() {
-                             button.textContent = 'copy';
-                             button.classList.remove('copied');
-                         }, 2000);
-                         if (window.showToast) {
-                             window.showToast(success ? '代码已复制' : '复制失败');
-                         }
-                     };
-                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                         navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(!!fallback()));
-                     } else {
-                         done(!!fallback());
-                     }
-                 });
-
-                 pre.appendChild(button);
-             });
-         })">
+                <div class="article-content prose prose-lg max-w-none">
                     {{ page.content | safe }}
                 </div>
 
@@ -351,7 +237,8 @@
                             分享到X
                         </button>
                         <button
-                            @click="navigator.clipboard.writeText(window.location.href).then(() => { if (window.showToast) window.showToast('复制成功') }).catch(() => { var ta = document.createElement('textarea'); ta.value = window.location.href; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); if (window.showToast) window.showToast('复制成功') })"
+                            type="button"
+                            onclick="window.rpCopyText && window.rpCopyText(window.location.href, '复制成功')"
                             class="btn-outline inline-flex items-center text-xs py-1.5 px-3 cursor-pointer">
                             <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

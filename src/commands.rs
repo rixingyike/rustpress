@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, exit};
 
 /// 自然排序键
-fn natural_sort_key(s: &str) -> Vec<(bool, i64, String)> {
+pub(crate) fn natural_sort_key(s: &str) -> Vec<(bool, i64, String)> {
     let re = regex::Regex::new(r"(\d+)").unwrap();
     let mut parts = Vec::new();
     let mut last_end = 0;

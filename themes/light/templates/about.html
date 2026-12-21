@@ -52,6 +52,45 @@
          </div>
          {% endif %}
      </div>
+
+     <!-- 快速访问 -->
+     <section class="mt-10 bg-flat-white p-6">
+         <h2 class="text-lg font-semibold text-moss-ink mb-4">快速访问</h2>
+         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+             <a href="/{{ site.taxonomies.dirs.projects | default(value='projects') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">项目</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.projects | default(value='projects') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.columns | default(value='columns') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">专栏</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.columns | default(value='columns') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.works | default(value='works') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">著作</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.works | default(value='works') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.tweets | default(value='twitters') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">闲言</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.tweets | default(value='twitters') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.tags | default(value='tags') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">标签云</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.tags | default(value='tags') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.categories | default(value='categories') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">分类</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.categories | default(value='categories') }}/</div>
+             </a>
+             <a href="/{{ site.taxonomies.dirs.archives | default(value='archives') }}/" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">文章归档</div>
+                 <div class="text-xs text-mist-green mt-1">/{{ site.taxonomies.dirs.archives | default(value='archives') }}/</div>
+             </a>
+             <a href="/search.html" class="block p-3 bg-air-bg border border-sage-line/10 hover:border-cyber-mint transition-colors">
+                 <div class="text-sm font-medium text-moss-ink">站内搜索</div>
+                 <div class="text-xs text-mist-green mt-1">/search.html</div>
+             </a>
+         </div>
+     </section>
 </div>
 {% endblock %}
  

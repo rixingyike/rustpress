@@ -20,7 +20,7 @@
 <div class="max-w-5xl mx-auto">
     <!-- 面包屑导航 -->
     <nav class="mb-6 text-xs text-gray-400 flex items-center space-x-1.5 select-none">
-        <a href="/{{ site.taxonomies.dirs.projects | default(value='p') }}/" class="hover:text-cyber-mint transition-colors">项目</a>
+        <a href="/{{ site.taxonomies.dirs.projects | default(value='projects') }}/" class="hover:text-cyber-mint transition-colors">项目</a>
     </nav>
 
     <!-- Hero 区域 -->
@@ -91,7 +91,7 @@
             style="scrollbar-width: thin; scrollbar-color: #c7d2fe transparent; -webkit-overflow-scrolling: touch;">
             {% for screenshot in page.screenshots %}
             <div class="flex-shrink-0 snap-center">
-                <img src="{{ screenshot }}" alt="截图 {{ loop.index }}" class="max-h-96 cursor-pointer hover: transition-"
+                <img src="{{ screenshot }}" alt="截图 {{ loop.index }}" loading="lazy" class="max-h-96 cursor-pointer hover: transition-"
                     onclick="this.classList.toggle('max-h-96'); this.classList.toggle('max-h-none');" loading="lazy">
             </div>
             {% endfor %}
@@ -166,56 +166,24 @@
     <!-- 正文内容 -->
     {% if page.content %}
     <div class="bg-white p-6 sm:p-8 mb-10">
-        <div class="article-content prose prose-lg max-w-none" x-data x-init="$nextTick(() => {
-            document.querySelectorAll('#project-content pre code').forEach((codeBlock) => {
-                const pre = codeBlock.parentElement;
-                if (!pre || pre.querySelector('.copy-code-btn')) return;
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'copy-code-btn';
-                button.textContent = 'copy';
-                button.setAttribute('aria-label', '复制代码');
-
-                button.addEventListener('click', function() {
-                    const code = pre.querySelector('code');
-                    const text = code ? code.textContent : pre.textContent;
-                    const fallback = function() {
-                        try {
-                            const ta = document.createElement('textarea');
-                            ta.value = text;
-                            ta.style.position = 'fixed';
-                            ta.style.opacity = '0';
-                            ta.style.top = '0';
-                            ta.style.left = '0';
-                            document.body.appendChild(ta);
-                            ta.focus();
-                            ta.select();
-                            const ok = document.execCommand('copy');
-                            ta.remove();
-                            return ok;
-                        } catch (e) { return false; }
-                    };
-                    const done = function(success) {
-                        button.textContent = success ? '代码已复制' : '复制失败';
-                        button.classList.add('copied');
-                        setTimeout(function() {
-                            button.textContent = 'copy';
-                            button.classList.remove('copied');
-                        }, 2000);
-                        if (window.showToast) {
-                            window.showToast(success ? '代码已复制' : '复制失败');
-                        }
-                    };
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(!!fallback()));
-                    } else {
-                        done(!!fallback());
-                    }
-                });
-
-                pre.appendChild(button);
-            });
-        })" id="project-content">
+        <style>
+            .article-content pre { position: relative; }
+            .article-content .copy-code-btn {
+                position: absolute; top: 0.5rem; right: 0.5rem;
+                padding: 0.25rem 0.625rem; font-size: 0.75rem; line-height: 1;
+                color: #4b5563; background: rgba(255, 255, 255, 0.92);
+                border: 1px solid #e5e7eb; border-radius: 0.375rem;
+                cursor: pointer; opacity: 0; transition: opacity 0.15s ease-in-out;
+                user-select: none;
+            }
+            .article-content pre:hover .copy-code-btn,
+            .article-content .copy-code-btn:focus-visible { opacity: 1; }
+            .article-content .copy-code-btn.copied {
+                background: #059669 !important; color: #ffffff !important;
+                border-color: #059669 !important; opacity: 1 !important;
+            }
+        </style>
+        <div class="article-content prose prose-lg max-w-none" id="project-content">
             {{ page.content | safe }}
         </div>
     </div>

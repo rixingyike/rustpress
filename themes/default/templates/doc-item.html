@@ -120,9 +120,9 @@
 
   <article class="prose prose-slate max-w-none mx-auto px-4 py-8 sm:px-6 lg:px-8">
     <nav class="breadcrumb not-prose text-sm text-mist-green mb-4">
-      <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/" class="hover:text-moss-ink transition-colors">专栏</a>
+      <a href="/{{ site.taxonomies.dirs.columns | default(value='columns') }}/" class="hover:text-moss-ink transition-colors">专栏</a>
       <span class="text-gray-300 mx-1">/</span>
-      <a href="/{{ site.taxonomies.dirs.columns | default(value='c') }}/{{ page.categories[1] }}/" class="hover:text-moss-ink transition-colors">{{ book_name | default(value="专栏") }}</a>
+      <a href="/{{ site.taxonomies.dirs.columns | default(value='columns') }}/{{ page.categories[1] }}/" class="hover:text-moss-ink transition-colors">{{ book_name | default(value="专栏") }}</a>
     </nav>
 
     <header class="mb-4 pb-4 not-prose">
@@ -191,7 +191,7 @@
     {% if page.tags %}
     <div class="flex flex-wrap gap-x-4 gap-y-2 mt-6 not-prose">
       {% for tag in page.tags %}
-      <a href="/tags/{{ tag }}/" class="text-sm text-mist-green hover:text-cyber-mint transition-colors">#{{ tag }}</a>
+      <a href="/{{ site.taxonomies.dirs.tags | default(value='tags') }}/{{ tag }}/" class="text-sm text-mist-green hover:text-cyber-mint transition-colors">#{{ tag }}</a>
       {% endfor %}
     </div>
     {% endif %}

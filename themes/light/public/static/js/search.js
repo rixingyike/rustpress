@@ -10,7 +10,7 @@
   var SUGGESTIONS_ID = 'search-suggestions';
 
   function loadSearchData() {
-    return fetch('/search.json', { cache: 'no-store' })
+    return fetch('/search.json')
       .then(function (res) { return res.ok ? res.json() : []; })
       .then(function (data) {
         searchData = Array.isArray(data) ? data : (data.items || []);

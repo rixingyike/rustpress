@@ -1,4 +1,4 @@
-<div x-data="{ showWechat: false }">
+<div class="author-bio-root">
   <div class="bg-flat-white mb-8">
     <div class="relative group/bio p-6">
       <div class="flex flex-col md:flex-row items-center md:items-start gap-8 pr-8">
@@ -100,9 +100,8 @@
             {% endif %}
 
             {% if site.social.wechat or site.author.wechat %}
-            <button @click="showWechat = !showWechat"
-               class="text-gray-400 hover:text-green-500 transition-colors focus:outline-none"
-               :class="showWechat ? 'text-green-500' : 'text-gray-400'"
+            <button type="button"
+               class="author-wechat-btn text-gray-400 hover:text-green-500 transition-colors focus:outline-none"
                title="微信">
               <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 1170 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
                 <path d="M331.428571 263.428571q0-23.428571-14.285714-37.714285t-37.714286-14.285715q-24.571429 0-43.428571 14.571429T217.142857 263.428571q0 22.285714 18.857143 36.857143t43.428571 14.571429q23.428571 0 37.714286-14t14.285714-37.428572z m424.571429 289.714286q0-16-14.571429-28.571428t-37.428571-12.571429q-15.428571 0-28.285714 12.857143T662.857143 553.142857q0 16 12.857143 28.857143t28.285714 12.857143q22.857143 0 37.428571-12.571429t14.571429-29.142857z m-134.857143-289.714286q0-23.428571-14-37.714285T569.714286 211.428571q-24.571429 0-43.428572 14.571429T507.428571 263.428571q0 22.285714 18.857143 36.857143t43.428572 14.571429q23.428571 0 37.428571-14T621.142857 263.428571z m362.857143 289.714286q0-16-14.857143-28.571428t-37.142857-12.571429q-15.428571 0-28.285714 12.857143T890.857143 553.142857q0 16 12.857143 28.857143t28.285714 12.857143q22.285714 0 37.142857-12.571429t14.857143-29.142857z m-152-226.857143q-17.714286-2.285714-40-2.285714-96.571429 0-177.714286 44T486.571429 487.142857 440 651.428571q0 44.571429 13.142857 86.857143-20 1.714286-38.857143 1.714286-14.857143 0-28.571428-0.857143t-31.428572-3.714286-25.428571-4-31.142857-6-28.571429-6l-144.571428 72.571429 41.142857-124.571429Q0 551.428571 0 387.428571q0-96.571429 55.714286-177.714285t150.857143-127.714286T414.285714 35.428571q100.571429 0 190 37.714286t149.714286 104.285714T832 326.285714z m338.285714 320.571429q0 66.857143-39.142857 127.714286T1025.142857 885.142857l31.428572 103.428572-113.714286-62.285715q-85.714286 21.142857-124.571429 21.142857-96.571429 0-177.714285-40.285714T512.857143 797.714286 466.285714 646.857143t46.571429-150.857143T640.571429 386.571429t177.714285-40.285715q92 0 173.142857 40.285715t130 109.714285T1170.285714 646.857143z" fill="currentColor"></path>
@@ -123,13 +122,8 @@
             {% endif %}
 
             {% if site.author.email %}
-            <button @click="
-                navigator.clipboard.writeText($el.getAttribute('data-email')).then(() => {
-                    if (window.showToast) window.showToast('\u90AE\u7BB1\u5DF2\u7ECF\u62F7\u8D1D\uFF0C\u53EF\u4EE5\u524D\u5F80\u90AE\u7BB1\u5199\u4FE1\u4E86');
-                }).catch(() => {
-                    var ta = document.createElement('textarea'); ta.value = $el.getAttribute('data-email'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); if (window.showToast) window.showToast('\u90AE\u7BB1\u5DF2\u7ECF\u62F7\u8D1D\uFF0C\u53EF\u4EE5\u524D\u5F80\u90AE\u7BB1\u5199\u4FE1\u4E86');
-                })
-            " data-email="{{ site.author.email }}" class="text-gray-400 hover:text-cyber-mint transition-colors focus:outline-none"
+            <button type="button"
+               data-email="{{ site.author.email }}" class="author-email-btn text-gray-400 hover:text-cyber-mint transition-colors focus:outline-none"
                title="复制邮箱：{{ site.author.email }}">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
@@ -152,20 +146,30 @@
 
   {% if site.social.wechat or site.author.wechat %}
   {% set wechat_img = site.social.wechat | default(value=site.author.wechat) %}
-  <div x-show="showWechat" x-cloak
-       x-transition:enter="transition ease-out duration-300"
-       x-transition:enter-start="opacity-0 -translate-y-3"
-       x-transition:enter-end="opacity-100 translate-y-0"
-       x-transition:leave="transition ease-in duration-200"
-       x-transition:leave-start="opacity-100 translate-y-0"
-       x-transition:leave-end="opacity-0 -translate-y-3"
-       class="mb-8">
+  <div class="author-wechat-panel hidden mb-8">
     <div class="relative max-w-md mx-auto bg-white p-6 flex flex-col items-center justify-center text-center border border-sage-line/10">
       <h3 class="text-sm font-bold text-moss-ink mb-3">扫一扫，添加作者微信</h3>
       <div class="bg-gray-50 p-3">
-        <img src="{{ wechat_img }}" alt="微信二维码" class="w-48 h-48 object-contain">
+        <img src="{{ wechat_img }}" alt="微信二维码" class="w-48 h-48 object-contain" loading="lazy">
       </div>
     </div>
   </div>
   {% endif %}
 </div>
+<script>
+$(function() {
+    $(document).on('click', '.author-wechat-btn', function() {
+        var $root = $(this).closest('.author-bio-root');
+        var $panel = $root.find('.author-wechat-panel');
+        $panel.toggleClass('hidden');
+        var open = !$panel.hasClass('hidden');
+        $(this).toggleClass('text-green-500', open).toggleClass('text-gray-400', !open);
+    });
+    $(document).on('click', '.author-email-btn', function() {
+        var email = $(this).attr('data-email');
+        if (email && window.rpCopyText) {
+            window.rpCopyText(email, '\u90AE\u7BB1\u5DF2\u7ECF\u62F7\u8D1D\uFF0C\u53EF\u4EE5\u524D\u5F80\u90AE\u7BB1\u5199\u4FE1\u4E86');
+        }
+    });
+});
+</script>

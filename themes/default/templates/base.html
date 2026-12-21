@@ -359,19 +359,19 @@
         var q = query.trim().toLowerCase();
         var map = {
             '作者': '{{ site.taxonomies.about | default(value="/about.html") }}', '关于': '{{ site.taxonomies.about | default(value="/about.html") }}',
-            '项目': '/{{ site.taxonomies.dirs.projects | default(value="p") }}/',
-            '专栏': '/{{ site.taxonomies.dirs.columns | default(value="c") }}/', '系列': '/{{ site.taxonomies.dirs.columns | default(value="c") }}/',
-            '博客': '/{{ site.taxonomies.dirs.archives | default(value="a") }}/', '归档': '/{{ site.taxonomies.dirs.archives | default(value="a") }}/', '文章': '/{{ site.taxonomies.dirs.archives | default(value="a") }}/',
+            '项目': '/{{ site.taxonomies.dirs.projects | default(value="projects") }}/',
+            '专栏': '/{{ site.taxonomies.dirs.columns | default(value="columns") }}/', '系列': '/{{ site.taxonomies.dirs.columns | default(value="columns") }}/',
+            '博客': '/{{ site.taxonomies.dirs.archives | default(value="archives") }}/', '归档': '/{{ site.taxonomies.dirs.archives | default(value="archives") }}/', '文章': '/{{ site.taxonomies.dirs.archives | default(value="archives") }}/',
             '友链': '/{{ site.taxonomies.dirs.friends | default(value="f") }}/', '友情链接': '/{{ site.taxonomies.dirs.friends | default(value="f") }}/',
-            '分类': '{% if site.taxonomies.categories and site.taxonomies.categories != "/" %}{{ site.taxonomies.categories }}{% else %}/cat{% endif %}/', '标签': '{{ site.taxonomies.tags | default(value="/tag") }}/',
-            '作品': '/{{ site.taxonomies.dirs.works | default(value="w") }}/', '出版': '/{{ site.taxonomies.dirs.works | default(value="w") }}/', '图书': '/{{ site.taxonomies.dirs.works | default(value="w") }}/', '书': '/{{ site.taxonomies.dirs.works | default(value="w") }}/', '著作': '/{{ site.taxonomies.dirs.works | default(value="w") }}/',
-            '闲言': '/{{ site.taxonomies.dirs.tweets | default(value="t") }}/', '碎语': '/{{ site.taxonomies.dirs.tweets | default(value="t") }}/',
+            '分类': '{% if site.taxonomies.categories and site.taxonomies.categories != "/" %}{{ site.taxonomies.categories }}{% else %}/categories{% endif %}/', '标签': '{{ site.taxonomies.tags | default(value="/tags") }}/',
+            '作品': '/{{ site.taxonomies.dirs.works | default(value="works") }}/', '出版': '/{{ site.taxonomies.dirs.works | default(value="works") }}/', '图书': '/{{ site.taxonomies.dirs.works | default(value="works") }}/', '书': '/{{ site.taxonomies.dirs.works | default(value="works") }}/', '著作': '/{{ site.taxonomies.dirs.works | default(value="works") }}/',
+            '闲言': '/{{ site.taxonomies.dirs.tweets | default(value="twitters") }}/', '碎语': '/{{ site.taxonomies.dirs.tweets | default(value="twitters") }}/', 'twitters': '/{{ site.taxonomies.dirs.tweets | default(value="twitters") }}/', 'tweets': '/{{ site.taxonomies.dirs.tweets | default(value="twitters") }}/',
             '搜索': '/search.html',
             '首页': '/',
-            'home': '/', 'about': '{{ site.taxonomies.about | default(value="/about.html") }}', 'projects': '/{{ site.taxonomies.dirs.projects | default(value="p") }}/',
-            'columns': '/{{ site.taxonomies.dirs.columns | default(value="c") }}/', 'works': '/{{ site.taxonomies.dirs.works | default(value="w") }}/', 'archives': '/{{ site.taxonomies.dirs.archives | default(value="a") }}/',
-            'friends': '/{{ site.taxonomies.dirs.friends | default(value="f") }}/', 'tags': '{{ site.taxonomies.tags | default(value="/tag") }}/',
-            'categories': '{% if site.taxonomies.categories and site.taxonomies.categories != "/" %}{{ site.taxonomies.categories }}{% else %}/cat{% endif %}/'
+            'home': '/', 'about': '{{ site.taxonomies.about | default(value="/about.html") }}', 'projects': '/{{ site.taxonomies.dirs.projects | default(value="projects") }}/',
+            'columns': '/{{ site.taxonomies.dirs.columns | default(value="columns") }}/', 'works': '/{{ site.taxonomies.dirs.works | default(value="works") }}/', 'archives': '/{{ site.taxonomies.dirs.archives | default(value="archives") }}/',
+            'friends': '/{{ site.taxonomies.dirs.friends | default(value="f") }}/', 'tags': '{{ site.taxonomies.tags | default(value="/tags") }}/',
+            'categories': '{% if site.taxonomies.categories and site.taxonomies.categories != "/" %}{{ site.taxonomies.categories }}{% else %}/categories{% endif %}/'
         };
         var exact = [];
         var fuzzy = [];
@@ -389,7 +389,7 @@
         if (results.length > 0) return results.slice(0, 5);
         var yearMatch = q.match(/^(\d{4})$/);
         if (yearMatch) {
-            return [{ label: '→ ' + yearMatch[1] + ' 年归档 /archives/' + yearMatch[1] + '.html', url: '/archives/' + yearMatch[1] + '.html' }];
+            var archivesDir = '{{ site.taxonomies.dirs.archives | default(value="archives") }}'; return [{ label: '→ ' + yearMatch[1] + ' 年归档 /' + archivesDir + '/' + yearMatch[1] + '/', url: '/' + archivesDir + '/' + yearMatch[1] + '/' }];
         }
         return [];
     }
@@ -403,13 +403,13 @@
             function checkRedirect(val) {
                 var q = val.trim();
                 if (q === '分类' || q === '分类=') {
-                    window.location.href = '/categories/';
+                    window.location.href = '/{{ site.taxonomies.dirs.categories | default(value="categories") }}/';
                     return true;
                 } else if (q === '标签' || q === '标签=') {
-                    window.location.href = '/tags/';
+                    window.location.href = '/{{ site.taxonomies.dirs.tags | default(value="tags") }}/';
                     return true;
                 } else if (q === '归档' || q === '归档=') {
-                    window.location.href = '/archives/';
+                    window.location.href = '/{{ site.taxonomies.dirs.archives | default(value="archives") }}/';
                     return true;
                 }
                 return false;
@@ -489,63 +489,6 @@
             }
         }
     }
-    </script>
-
-    <script>
-    var RP_REPO = '{{ site.comments.repo | default(value="") | safe }}';
-
-    function rpBatchLoadListingCounts() {
-        if (!RP_REPO) return;
-        var articles = document.querySelectorAll('article');
-        if (!articles.length) return;
-
-        fetch('https://api.github.com/search/issues?q=' + encodeURIComponent('repo:' + RP_REPO + ' is:issue') + '&per_page=100&sort=created&order=desc', {
-            headers: {
-                'Accept': 'application/vnd.github+json',
-                'X-GitHub-Api-Version': '2022-11-28'
-            }
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (!data.items || !data.items.length) return;
-                var issues = {};
-                data.items.forEach(function (issue) {
-                    var m = issue.body && issue.body.match(/Comment thread for (\S+)/);
-                    if (m) {
-                        var pathKey = decodeURIComponent(m[1]);
-                        if (issues[pathKey] && issues[pathKey].number > issue.number) {
-                            return;
-                        }
-                        issues[pathKey] = issue;
-                        issues[m[1]] = issue;
-                    }
-                });
-
-                articles.forEach(function (article) {
-                    var href = article.getAttribute('data-url');
-                    if (!href) {
-                        var link = article.querySelector('h2 a') || article.querySelector('a');
-                        href = link ? link.getAttribute('href') : null;
-                    }
-                    if (!href) return;
-                    
-                    var decodedHref = decodeURIComponent(href);
-                    var issue = issues[decodedHref] || issues[href];
-                    if (!issue) return;
-
-                    var spans = article.querySelectorAll('button span.font-medium');
-                    if (spans.length >= 2) {
-                        spans[0].textContent = issue.comments || 0;
-                        spans[1].textContent = (issue.reactions && issue.reactions['+1']) || 0;
-                    }
-                });
-            })
-            .catch(function () {});
-    }
-
-    setTimeout(function () {
-        if (RP_REPO) rpBatchLoadListingCounts();
-    }, 500);
     </script>
 
     <!-- 全局极简直角 Toast 提示 -->

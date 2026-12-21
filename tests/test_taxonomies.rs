@@ -183,3 +183,66 @@ images:
     let _ = std::fs::remove_dir_all(src_dir);
 }
 
+#[test]
+fn test_tweets_year_month_pages_and_breadcrumbs() {
+    use rustpress::generator::Generator;
+    use rustpress::post::Post;
+    use std::fs;
+    use std::path::Path;
+
+    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let base = std::env::temp_dir().join(format!("rustpress_test_tweets_ym_{}", ts));
+    let src_dir = base.join("source");
+    let out_dir = base.join("public");
+    fs::create_dir_all(src_dir.join("tweets/2026/07")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("themes"),
+        base.join("themes"),
+    ).unwrap();
+
+    let cfg_toml = r#"
+[site]
+name = "Test Blog"
+description = "Test description"
+domain = "https://example.com"
+
+[site.author]
+name = "Tester"
+
+[theme]
+name = "light"
+
+[taxonomies]
+tweets = "/twitters"
+archives = "/archives"
+"#;
+    let config = Config::from_toml_str(cfg_toml).unwrap();
+    let generator = Generator::new(config.clone(), &src_dir).unwrap();
+
+    let tweet_file = src_dir.join("tweets/2026/07/20260726082507.md");
+    let tweet_md = "---\ndate: 2026-07-26 08:25:07\nlayout: tweet\n---\n\nTest tweet body\n";
+    fs::write(&tweet_file, tweet_md).unwrap();
+
+    let post_val = PostParser::parse_post_with_taxonomies(tweet_md, &tweet_file, &src_dir, &config.taxonomies_config())
+        .unwrap()
+        .expect("tweet post parsed");
+    let post = Post::from_value(post_val);
+
+    generator.generate_tweets_pages(&[post], &out_dir).unwrap();
+
+    let root_html = fs::read_to_string(out_dir.join("twitters/index.html")).unwrap();
+    let year_html = fs::read_to_string(out_dir.join("twitters/2026/index.html")).unwrap();
+    let month_html = fs::read_to_string(out_dir.join("twitters/2026/07/index.html")).unwrap();
+
+    assert!(root_html.contains(r#"href="/twitters/2026/""#));
+    assert!(root_html.contains(r#"href="/twitters/2026/07/""#));
+    assert!(!root_html.contains(r#"href="/archives/2026/""#));
+    assert!(!root_html.contains(r#"href="/archives/2026/07/""#));
+    assert!(year_html.contains("2026年 · 闲言"));
+    assert!(month_html.contains("2026年07月 · 闲言"));
+    assert!(month_html.contains(r#"href="/twitters/2026/""#));
+
+    let _ = fs::remove_dir_all(base);
+}
+

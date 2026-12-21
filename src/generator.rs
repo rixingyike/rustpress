@@ -259,12 +259,16 @@ impl Generator {
         self.write_file(output_dir.join("search.html"), &search_html)
             .map_err(|e| Error::Other(format!("无法写入搜索页面: {}", e)))?;
 
-        // 渲染404页面
+        // 渲染404页面（同时写入 404.html 与 404/index.html）
         let not_found_html = self
             .template_engine
             .render_404(&posts, &all_tags, &all_categories)?;
         self.write_file(output_dir.join("404.html"), &not_found_html)
             .map_err(|e| Error::Other(format!("无法写入404页面: {}", e)))?;
+        let not_found_dir = output_dir.join("404");
+        std::fs::create_dir_all(&not_found_dir)?;
+        self.write_file(not_found_dir.join("index.html"), &not_found_html)
+            .map_err(|e| Error::Other(format!("无法写入404目录页面: {}", e)))?;
 
         // 生成搜索索引
         self.generate_search_index(&posts, output_dir)?;
@@ -1234,6 +1238,7 @@ impl Generator {
         
         // 列表概览页目录式 URL
         let list_dirs = [
+            taxonomies.get_dir("tweets"),
             taxonomies.get_dir("tags"),
             taxonomies.get_dir("categories"),
             taxonomies.get_dir("archives"),
@@ -1337,7 +1342,60 @@ impl Generator {
         Ok(())
     }
 
-    /// 为闲言（tweets）生成分页页面（倒分页）：最新一页为 index.html，历史分页为 index{n}.html
+    fn write_paginated_tweets(
+        &self,
+        tweet_posts: &[&Post],
+        target_dir: &Path,
+        posts_per_page: usize,
+        year: Option<&str>,
+        month: Option<&str>,
+        root_html_alias: Option<&Path>,
+    ) -> Result<()> {
+        let total_posts = tweet_posts.len();
+        let total_pages = if total_posts == 0 {
+            1
+        } else {
+            (total_posts + posts_per_page - 1) / posts_per_page
+        };
+
+        std::fs::create_dir_all(target_dir)
+            .map_err(|e| Error::Other(format!("无法创建闲言目录 {:?}: {}", target_dir, e)))?;
+
+        for page in 1..=total_pages {
+            let html = self.template_engine.render_tweets_page_with_scope(
+                tweet_posts,
+                page,
+                posts_per_page,
+                year,
+                month,
+            )?;
+
+            if page == total_pages {
+                let out_path_index = target_dir.join("index.html");
+                self.write_file(&out_path_index, &html).map_err(|e| {
+                    Error::Other(format!("无法写入闲言首页文件 {:?}: {}", out_path_index, e))
+                })?;
+                if let Some(alias_path) = root_html_alias {
+                    let _ = self.write_file(alias_path, &html);
+                }
+                if total_pages > 1 {
+                    let out_path_n = target_dir.join(format!("index{}.html", total_pages));
+                    self.write_file(&out_path_n, &html).map_err(|e| {
+                        Error::Other(format!("无法写入闲言分页文件 {:?}: {}", out_path_n, e))
+                    })?;
+                }
+            } else {
+                let out_path = target_dir.join(format!("index{}.html", page));
+                self.write_file(&out_path, &html).map_err(|e| {
+                    Error::Other(format!("无法写入闲言分页文件 {:?}: {}", out_path, e))
+                })?;
+            }
+        }
+
+        Ok(())
+    }
+
+    /// 为闲言（tweets）生成分页页面（倒分页）：最新一页为 index.html，历史分页为 index{n}.html，并生成按年、月归档的闲言分页
     pub fn generate_tweets_pages<P: AsRef<Path>>(&self, posts: &[Post], output_dir: P) -> Result<()> {
         let output_dir = output_dir.as_ref();
 
@@ -1384,39 +1442,72 @@ impl Generator {
 
         let tweets_dir_name = self.config.taxonomies_config().get_dir("tweets");
         let tweets_dir = output_dir.join(&tweets_dir_name);
-        std::fs::create_dir_all(&tweets_dir)
-            .map_err(|e| Error::Other(format!("无法创建闲言目录 {:?}: {}", tweets_dir, e)))?;
+        let root_alias = output_dir.join(format!("{}.html", tweets_dir_name));
 
-        for page in 1..=total_pages {
-            let html = self.template_engine.render_tweets_page(
-                &tweet_posts,
-                page,
-                posts_per_page,
-            )?;
+        self.write_paginated_tweets(
+            &tweet_posts,
+            &tweets_dir,
+            posts_per_page,
+            None,
+            None,
+            Some(&root_alias),
+        )?;
 
-            // 倒分页：最新一页 (page == total_pages) 输出为 index.html
-            if page == total_pages {
-                let out_path_index = tweets_dir.join("index.html");
-                self.write_file(&out_path_index, &html).map_err(|e| {
-                    Error::Other(format!("无法写入闲言首页文件 {:?}: {}", out_path_index, e))
-                })?;
-                let out_path_t = output_dir.join(format!("{}.html", tweets_dir_name));
-                let _ = self.write_file(&out_path_t, &html);
-                if total_pages > 1 {
-                    let out_path_n = tweets_dir.join(format!("index{}.html", total_pages));
-                    self.write_file(&out_path_n, &html).map_err(|e| {
-                        Error::Other(format!("无法写入闲言分页文件 {:?}: {}", out_path_n, e))
-                    })?;
+        // 按年份与月份生成闲言列表页：/{tweets_dir}/{year}/ 与 /{tweets_dir}/{year}/{month}/
+        let mut by_year: std::collections::BTreeMap<String, Vec<&Post>> =
+            std::collections::BTreeMap::new();
+        let mut by_year_month: std::collections::BTreeMap<(String, String), Vec<&Post>> =
+            std::collections::BTreeMap::new();
+
+        for &post in &tweet_posts {
+            let cats = post.categories();
+            let year_opt = cats
+                .get(1)
+                .filter(|c| c.len() == 4 && c.chars().all(|ch| ch.is_ascii_digit()))
+                .cloned()
+                .or_else(|| {
+                    post.date()
+                        .filter(|d| d.len() >= 4 && d[0..4].chars().all(|ch| ch.is_ascii_digit()))
+                        .map(|d| d[0..4].to_string())
+                });
+
+            if let Some(year) = year_opt {
+                by_year.entry(year.clone()).or_default().push(post);
+
+                let month_opt = cats
+                    .get(2)
+                    .filter(|c| c.len() == 2 && c.chars().all(|ch| ch.is_ascii_digit()))
+                    .cloned()
+                    .or_else(|| {
+                        post.date()
+                            .filter(|d| d.len() >= 7 && d[5..7].chars().all(|ch| ch.is_ascii_digit()))
+                            .map(|d| d[5..7].to_string())
+                    });
+
+                if let Some(month) = month_opt {
+                    by_year_month.entry((year, month)).or_default().push(post);
                 }
-            } else {
-                let out_path = tweets_dir.join(format!("index{}.html", page));
-                self.write_file(&out_path, &html).map_err(|e| {
-                    Error::Other(format!("无法写入闲言分页文件 {:?}: {}", out_path, e))
-                })?;
             }
         }
 
-        println!("已生成闲言分页页面：路径模式 /t/index[.N].html 共 {} 篇，{} 页", total_posts, total_pages);
+        for (year, year_list) in &by_year {
+            let year_dir = tweets_dir.join(year);
+            self.write_paginated_tweets(year_list, &year_dir, posts_per_page, Some(year), None, None)?;
+        }
+
+        for ((year, month), month_list) in &by_year_month {
+            let month_dir = tweets_dir.join(year).join(month);
+            self.write_paginated_tweets(
+                month_list,
+                &month_dir,
+                posts_per_page,
+                Some(year),
+                Some(month),
+                None,
+            )?;
+        }
+
+        println!("已生成闲言分页页面：路径模式 /{}/index[.N].html 共 {} 篇，{} 页", tweets_dir_name, total_posts, total_pages);
         Ok(())
     }
 
@@ -1817,6 +1908,7 @@ impl Generator {
             "index.html",
             "search.html",
             "404.html",
+            "404/index.html",
             "robots.txt",
             "sitemap.xml",
             "search.json",
@@ -1839,7 +1931,7 @@ impl Generator {
             "about.html",
         ].iter().map(|s| s.to_string()).collect();
 
-        for key in &["tags", "categories", "archives", "friends", "columns", "projects", "works"] {
+        for key in &["tweets", "tags", "categories", "archives", "friends", "columns", "projects", "works"] {
             let dir = taxonomies.get_dir(key);
             if !dir.is_empty() {
                 system_pages.insert(format!("{}/index.html", dir));

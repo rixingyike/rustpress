@@ -46,7 +46,7 @@ impl DevServer {
 
         // 静态文件服务
         let static_service = ServeDir::new(&output_dir)
-            .not_found_service(ServeFile::new(output_dir.join("index.html")));
+            .not_found_service(ServeFile::new(output_dir.join("404.html")));
 
         // 创建路由，自动收集所有插件的 API 路由
         let mut app = if let Some(cfg) = config {
@@ -101,7 +101,7 @@ impl DevServer {
         // 静态文件路由放在最后作为 fallback
         app = app
             .fallback_service(static_service)
-            .layer(axum::middleware::from_fn(set_no_cache_headers));
+            .layer(axum::middleware::from_fn(set_cache_headers));
 
         // 启动服务器
         let listener = tokio::net::TcpListener::bind(addr)
@@ -240,22 +240,59 @@ impl DevServer {
     }
 }
 
-/// 中间件：强制禁用浏览器缓存
-async fn set_no_cache_headers(
+/// 中间件：按资源类型设置缓存策略（HTML/API 保持实时无缓存，图片/CSS/JS/索引允许浏览器与 CDN 缓存）
+async fn set_cache_headers(
     req: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     use axum::http::{header, HeaderValue};
+    let path = req.uri().path().to_ascii_lowercase();
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
-    
-    headers.insert(
-        header::CACHE_CONTROL,
-        HeaderValue::from_static("no-cache, no-store, must-revalidate"),
-    );
-    headers.insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
-    headers.insert(header::EXPIRES, HeaderValue::from_static("0"));
-    
+
+    if path.starts_with("/api/") || path.starts_with("/_rustpress/") {
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("no-cache, no-store, must-revalidate"),
+        );
+        headers.insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
+        headers.insert(header::EXPIRES, HeaderValue::from_static("0"));
+    } else if path.ends_with(".png")
+        || path.ends_with(".jpg")
+        || path.ends_with(".jpeg")
+        || path.ends_with(".webp")
+        || path.ends_with(".gif")
+        || path.ends_with(".svg")
+        || path.ends_with(".ico")
+        || path.ends_with(".avif")
+        || path.ends_with(".woff")
+        || path.ends_with(".woff2")
+        || path.ends_with(".ttf")
+        || path.ends_with(".eot")
+    {
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=604800"),
+        );
+    } else if path.ends_with(".css") || path.ends_with(".js") {
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=3600"),
+        );
+    } else if path.ends_with(".json") || path.ends_with(".xml") {
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=300"),
+        );
+    } else {
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("no-cache, no-store, must-revalidate"),
+        );
+        headers.insert(header::PRAGMA, HeaderValue::from_static("no-cache"));
+        headers.insert(header::EXPIRES, HeaderValue::from_static("0"));
+    }
+
     response
 }
 

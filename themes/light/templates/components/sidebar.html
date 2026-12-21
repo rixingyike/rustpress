@@ -1,5 +1,5 @@
 <!-- 侧边栏组件 -->
-<aside class="space-y-6" x-data="{ wechatModalOpen: false }">
+<aside class="space-y-6">
     <!-- 作者信息卡片 -->
     <div class="card">
         <div class="card-body text-center">
@@ -93,7 +93,7 @@
 
                 {% if site.social.wechat %}
                 <a href="#" 
-                   @click.prevent="wechatModalOpen = true" class="inline-flex items-center justify-center w-8 h-8 bg-air-bg hover:bg-cyber-mint transition-colors duration-200 group"
+                   class="sidebar-wechat-open inline-flex items-center justify-center w-8 h-8 bg-air-bg hover:bg-cyber-mint transition-colors duration-200 group"
                    title="微信公众号">
                     <svg class="w-4 h-4 text-gray-600 group-hover:text-moss-ink" fill="currentColor"
                         viewBox="0 0 24 24">
@@ -109,22 +109,13 @@
 
     {% if site.social and site.social.wechat %}
     <!-- 微信公众号二维码浮动层 -->
-    <div x-show="wechatModalOpen" 
-         style="display: none;"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center"
-         @keydown.escape="wechatModalOpen = false"
-         @click.self="wechatModalOpen = false"
-         x-init="$watch('wechatModalOpen', value => { document.body.style.overflow = value ? 'hidden' : '' })">>
-        <div class="absolute inset-0 bg-black bg-opacity-40"></div>
+    <div id="sidebar-wechat-modal"
+         class="hidden fixed inset-0 z-50 flex items-center justify-center">
+        <div class="sidebar-wechat-backdrop absolute inset-0 bg-black bg-opacity-40"></div>
         <div class="relative bg-flat-white p-6 max-w-sm w-full mx-4 border-t-4 border-cyber-mint">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-lg font-semibold text-moss-ink">微信公众号</h3>
-                <button @click="wechatModalOpen = false" class="text-mist-green hover:text-moss-ink transition-colors">
+                <button type="button" class="sidebar-wechat-close text-mist-green hover:text-moss-ink transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -138,6 +129,25 @@
             </div>
         </div>
     </div>
+    <script>
+    $(function() {
+        function closeWechatModal() {
+            $('#sidebar-wechat-modal').addClass('hidden');
+            document.body.style.overflow = '';
+        }
+        $(document).on('click', '.sidebar-wechat-open', function(e) {
+            e.preventDefault();
+            $('#sidebar-wechat-modal').removeClass('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+        $(document).on('click', '.sidebar-wechat-close, .sidebar-wechat-backdrop', closeWechatModal);
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && !$('#sidebar-wechat-modal').hasClass('hidden')) {
+                closeWechatModal();
+            }
+        });
+    });
+    </script>
     {% endif %}
 
 

@@ -1528,6 +1528,18 @@ impl TemplateEngine {
         page: usize,
         posts_per_page: usize,
     ) -> Result<String> {
+        self.render_tweets_page_with_scope(posts, page, posts_per_page, None, None)
+    }
+
+    /// 渲染闲言（Tweets）分页列表页面，支持可选年份与月份归档过滤范围
+    pub fn render_tweets_page_with_scope(
+        &self,
+        posts: &[&Post],
+        page: usize,
+        posts_per_page: usize,
+        year: Option<&str>,
+        month: Option<&str>,
+    ) -> Result<String> {
         let mut context = self.create_base_context();
 
         let total_posts = posts.len();
@@ -1560,14 +1572,20 @@ impl TemplateEngine {
         let tweets_base = if !tweets_prefix.is_empty() {
             tweets_prefix.clone()
         } else {
-            "/t".to_string()
+            "/twitters".to_string()
+        };
+
+        let scope_base = match (year, month) {
+            (Some(y), Some(m)) => format!("{}/{}/{}", tweets_base, y, m),
+            (Some(y), None) => format!("{}/{}", tweets_base, y),
+            _ => tweets_base.clone(),
         };
 
         let page_url = |n: usize| -> String {
             if n == total_pages {
-                format!("{}/index.html", tweets_base)
+                format!("{}/index.html", scope_base)
             } else {
-                format!("{}/index{}.html", tweets_base, n)
+                format!("{}/index{}.html", scope_base, n)
             }
         };
 
@@ -1610,11 +1628,23 @@ impl TemplateEngine {
         context.insert("has_next_page", &(page > 1));
         context.insert("paginator", &paginator);
         context.insert("taxonomy_dir", &self.config.taxonomies_config().get_dir("tweets"));
+        if let Some(y) = year {
+            context.insert("tweet_year", y);
+        }
+        if let Some(m) = month {
+            context.insert("tweet_month", m);
+        }
+
+        let page_title = match (year, month) {
+            (Some(y), Some(m)) => format!("{}年{}月 · 闲言", y, m),
+            (Some(y), None) => format!("{}年 · 闲言", y),
+            _ => "闲言碎语".to_string(),
+        };
 
         let page_data = serde_json::json!({
-            "title": "闲言碎语",
+            "title": page_title,
             "layout": "tweets",
-            "url": format!("{}/", tweets_base),
+            "url": format!("{}/", scope_base),
         });
         context.insert("page", &page_data);
 

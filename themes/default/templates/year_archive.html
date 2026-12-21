@@ -70,10 +70,8 @@
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                             </svg>
-                            {% for category in post.categories %}
-                    <a href="{% if site.taxonomies.categories and site.taxonomies.categories != '/' %}{{ site.taxonomies.categories }}{% endif %}/{{ category }}/" class="hover:text-primary-600 transition-colors">{{ category }}</a>
-                                {% if not loop.last %} / {% endif %}
-                            {% endfor %}
+                            {% set bc_item = post %}
+                            {% include "components/post-breadcrumb.html" %}
                         </div>
                         {% endif %}
                     </div>
@@ -115,7 +113,7 @@
                 {% for ym in months %}
                     {% set ym_date = ym ~ "-01" %}
                     {% set month_num = ym_date | date(format="%m") %}
-                    <a href="/{{ site.taxonomies.dirs.archives | default(value='a') }}/{{ year }}/{{ month_num }}/" class="block p-6 text-center bg-white rounded-lg border border-gray-200 hover:border-primary-500 hover:shadow-md transition-all">
+                    <a href="/{{ site.taxonomies.dirs.archives | default(value='archives') }}/{{ year }}/{{ month_num }}/" class="block p-6 text-center bg-white rounded-lg border border-gray-200 hover:border-primary-500 hover:shadow-md transition-all">
                         <span class="text-2xl font-bold text-primary-600 block mb-1">{{ month_num }}月</span>
                         {% set month_posts_count = posts | filter(attribute="year_month", value=ym) | length %}
                         <span class="text-sm text-gray-500">{{ month_posts_count }} 篇文章</span>
@@ -127,7 +125,7 @@
     
     <!-- 导航 -->
     <div class="mt-12 text-center">
-        <a href="/{{ site.taxonomies.dirs.archives | default(value='a') }}/" 
+        <a href="/{{ site.taxonomies.dirs.archives | default(value='archives') }}/" 
            class="inline-flex items-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors">
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
@@ -143,7 +141,7 @@
         <h3 class="mt-4 text-lg font-medium text-gray-900">{{ year }} 年暂无文章</h3>
         <p class="mt-2 text-gray-500">这一年还没有发布任何文章</p>
         <div class="mt-6">
-            <a href="/{{ site.taxonomies.dirs.archives | default(value='a') }}/" 
+            <a href="/{{ site.taxonomies.dirs.archives | default(value='archives') }}/" 
                class="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>

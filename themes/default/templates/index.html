@@ -161,7 +161,7 @@
             <div class="text-4xl mb-4">📚</div>
             <h3 class="text-lg font-semibold mb-2">文章归档</h3>
             <p class="text-gray-600 mb-4">按时间顺序浏览所有内容</p>
-            <a href="/archives/" class="btn-primary">查看归档</a>
+            <a href="/{{ site.taxonomies.dirs.archives | default(value='archives') }}/" class="btn-primary">查看归档</a>
         </div>
         </div>
 

@@ -1,3 +1,15 @@
+## [0.2.6] - 2026-12-21
+
+- feat: 新增 `publish` 命令与发布清单机制，支持将独立仓库中的图文、图录与拆书内容发布到博客
+- feat: 新增 `new-column` 命令支持快速创建专栏
+- feat: 统一站点分类法完整路径（`projects`、`columns`、`works`、`twitters`、`tags`、`categories`、`archives`），完善 `/404/` 与 `/about.html` 快速访问链接
+- feat: 为闲言新增按年/月归档列表页（`/twitters/{year}/`、`/twitters/{year}/{month}/`）并修正面包屑链接
+- perf: 移除 `alpine.min.js` 依赖并统一为 jQuery；搜索索引 `/search.json` 改为按需懒加载，图片启用 `loading="lazy"`
+- perf: 静态服务按资源类型返回差异化 `Cache-Control` 缓存头（图片/字体 7 天、CSS/JS 1 小时、JSON/XML 5 分钟，HTML/API 保持 `no-store`）
+- refactor: 移除列表页中的评论/点赞/收藏统计展示与批量 GitHub Issue 请求，单页保留基于 GitHub Issue 的评论与点赞数字统计
+
+---
+
 ## [Unreleased] - 2026-08-31
 
 - ci: simplify rustpress workflow to standard rust CI

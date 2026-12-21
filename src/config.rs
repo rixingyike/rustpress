@@ -179,13 +179,13 @@ pub struct TaxonomiesConfig {
 impl Default for TaxonomiesConfig {
     fn default() -> Self {
         Self {
-            tweets: "/t".to_string(),
-            columns: "/c".to_string(),
-            categories: "/cat".to_string(),
-            tags: "/tag".to_string(),
-            projects: "/p".to_string(),
-            works: "/w".to_string(),
-            archives: "/a".to_string(),
+            tweets: "/twitters".to_string(),
+            columns: "/columns".to_string(),
+            categories: "/categories".to_string(),
+            tags: "/tags".to_string(),
+            projects: "/projects".to_string(),
+            works: "/works".to_string(),
+            archives: "/archives".to_string(),
             friends: "/f".to_string(),
             about: "/about.html".to_string(),
         }
@@ -197,7 +197,7 @@ impl TaxonomiesConfig {
         let mut t = Self::default();
         if let Some(val) = config.taxonomies() {
             if let Some(table) = val.as_table() {
-                if let Some(v) = table.get("tweets").or_else(|| table.get("tweet")).and_then(|v| v.as_str()) {
+                if let Some(v) = table.get("tweets").or_else(|| table.get("twitters")).or_else(|| table.get("tweet")).and_then(|v| v.as_str()) {
                     t.tweets = v.to_string();
                 }
                 if let Some(v) = table.get("columns").or_else(|| table.get("column")).and_then(|v| v.as_str()) {
@@ -232,7 +232,7 @@ impl TaxonomiesConfig {
     /// 获取规范化的 URL 前缀（例如 "/c", "/t", ""），根目录 "/" 或空字符串返回 ""
     pub fn get_prefix(&self, taxonomy_name: &str) -> String {
         let raw = match taxonomy_name {
-            "tweets" | "tweet" | "short" => &self.tweets,
+            "tweets" | "twitters" | "tweet" | "short" => &self.tweets,
             "columns" | "column" => &self.columns,
             "categories" | "category" => &self.categories,
             "tags" | "tag" => &self.tags,
@@ -275,6 +275,18 @@ impl TaxonomiesConfig {
         map.insert("archives".to_string(), serde_json::Value::String(self.archives.clone()));
         map.insert("friends".to_string(), serde_json::Value::String(self.friends.clone()));
         map.insert("about".to_string(), serde_json::Value::String(self.about.clone()));
+
+        let mut dirs_map = serde_json::Map::new();
+        dirs_map.insert("tweets".to_string(), serde_json::Value::String(self.get_dir("tweets")));
+        dirs_map.insert("columns".to_string(), serde_json::Value::String(self.get_dir("columns")));
+        dirs_map.insert("categories".to_string(), serde_json::Value::String(self.get_dir("categories")));
+        dirs_map.insert("tags".to_string(), serde_json::Value::String(self.get_dir("tags")));
+        dirs_map.insert("projects".to_string(), serde_json::Value::String(self.get_dir("projects")));
+        dirs_map.insert("works".to_string(), serde_json::Value::String(self.get_dir("works")));
+        dirs_map.insert("archives".to_string(), serde_json::Value::String(self.get_dir("archives")));
+        dirs_map.insert("friends".to_string(), serde_json::Value::String(self.get_dir("friends")));
+        map.insert("dirs".to_string(), serde_json::Value::Object(dirs_map));
+
         map
     }
 }

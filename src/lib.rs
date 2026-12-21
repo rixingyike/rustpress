@@ -13,6 +13,7 @@ pub mod error;
 pub mod generator;
 pub mod plugins;
 pub mod post;
+pub mod publish;
 pub mod server;
 pub mod template;
 pub mod utils;

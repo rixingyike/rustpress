@@ -78,22 +78,22 @@ weight = 1
 
 [[menu.main]]
 name = "归档"
-url = "/a/"
+url = "/archives/"
 weight = 2
 
 [[menu.main]]
 name = "分类"
-url = "/cat/"
+url = "/categories/"
 weight = 3
 
 [[menu.main]]
 name = "标签"
-url = "/tag/"
+url = "/tags/"
 weight = 4
 
 [[menu.main]]
 name = "专栏"
-url = "/c/"
+url = "/columns/"
 weight = 5
 
 [[menu.main]]
@@ -103,7 +103,7 @@ weight = 6
 
 [[menu.main]]
 name = "项目"
-url = "/p/"
+url = "/projects/"
 weight = 7
 
 [[menu.main]]
@@ -112,17 +112,17 @@ url = "/about.html"
 weight = 8
 
 [taxonomies]
-tweets = "/t"         # 推文（短内容）
-columns = "/c"        # 专栏（系列文章）
+tweets = "/twitters"       # 推文（短内容）
+columns = "/columns"       # 专栏（系列文章）
 
-categories = "/cat"   # 分类
-tags = "/tag"         # 标签
+categories = "/categories" # 分类
+tags = "/tags"             # 标签
 
-projects = "/p"       # 个人项目
-works = "/w"          # 作品集
+projects = "/projects"     # 个人项目
+works = "/works"           # 作品集
 
-archives = "/a"       # 历史归档
-friends = "/f"        # 友情链接
-about = "/about.html" # 作者简介
+archives = "/archives"     # 历史归档
+friends = "/f"             # 友情链接
+about = "/about.html"      # 作者简介
 
 

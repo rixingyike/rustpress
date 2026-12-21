@@ -143,4 +143,40 @@ pub enum Commands {
         #[arg(short, long, default_value = "theme")]
         style: String,
     },
+
+    /// 从外部创作仓库（专题图文/图录链接、整本拆书）同步发布到博客 source/
+    #[command(alias = "sync", alias = "import")]
+    Publish {
+        /// 要发布或加入清单的本地路径 / GitHub 链接（可多次传入；留空则读取 source/publish.toml 全量同步）
+        #[arg(short = 'u', long = "url")]
+        urls: Vec<String>,
+
+        /// 内容类型: auto | article | tweet | column | collection | book
+        #[arg(short = 't', long = "type", default_value = "auto")]
+        kind: String,
+
+        /// 当同步为专栏/合集/拆书时指定 columns/<slug>
+        #[arg(long)]
+        slug: Option<String>,
+
+        /// 可选自定义标题
+        #[arg(long)]
+        title: Option<String>,
+
+        /// 附加标签（可多次传入）
+        #[arg(long = "tag")]
+        tags: Vec<String>,
+
+        /// 把 --url 写入 source/publish.toml 清单以便后续自动增量更新
+        #[arg(long, default_value_t = false)]
+        add: bool,
+
+        /// 预演模式（不写盘）
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
+
+        /// 自定义发布清单文件路径（默认 <md_dir>/publish.toml）
+        #[arg(long)]
+        manifest: Option<String>,
+    },
 }

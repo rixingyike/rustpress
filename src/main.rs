@@ -76,6 +76,28 @@ fn main() -> Result<()> {
         Commands::MakeCover { column, all, style } => {
             rustpress::commands::make_cover(&cli.md_dir, column.as_deref(), *all, style)
         }
+        Commands::Publish {
+            urls,
+            kind,
+            slug,
+            title,
+            tags,
+            add,
+            dry_run,
+            manifest,
+        } => {
+            let opts = rustpress::publish::PublishOptions {
+                urls: urls.clone(),
+                kind: kind.clone(),
+                slug: slug.clone(),
+                title: title.clone(),
+                tags: tags.clone(),
+                add_to_manifest: *add,
+                dry_run: *dry_run,
+                manifest_path: manifest.clone(),
+            };
+            rustpress::publish::run_publish(&cli.md_dir, &opts)
+        }
     }
 }
 

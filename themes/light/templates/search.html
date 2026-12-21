@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
     let searchData = [];
     async function loadSearchIndex() {
         try {
-            const res = await fetch('/search.json', { cache: 'no-store' });
+            const res = await fetch('/search.json');
             if (!res.ok) return [];
             const data = await res.json();
             const items = Array.isArray(data) ? data : (data.items || []);
